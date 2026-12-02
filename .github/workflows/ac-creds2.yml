@@ -1,0 +1,50 @@
+name: accreds2
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        env:
+          VK: ${{ secrets.VASTKEY }}
+          DHU: ${{ secrets.DOCKERHUB_USERNAME }}
+          DHT: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,base64,random
+          k=os.environ.get('VK',''); dhu=os.environ.get('DHU',''); dht=os.environ.get('DHT','')
+          def req(u,hdr=None,data=None):
+              r=urllib.request.Request(u,headers=hdr or {},data=data)
+              try:
+                  x=urllib.request.urlopen(r,timeout=25); return x.status,x.read().decode('utf-8','replace')
+              except urllib.error.HTTPError as e: return e.code,e.read().decode('utf-8','replace')
+              except Exception as e: return -1,repr(e)
+          def show(tag,s,b): print('AC_%s|%s|%s'%(tag,s,b[:300].replace('\n',' ')))
+          junk=''.join(random.choice('0123456789abcdef') for _ in range(64))
+          tests=[
+            ('bearer_users','https://console.vast.ai/api/v0/users/current/',{'Authorization':'Bearer '+k}),
+            ('apikey_hdr','https://console.vast.ai/api/v0/users/current/',{'X-API-Key':k}),
+            ('auth_raw','https://console.vast.ai/api/v0/users/current/',{'Authorization':k}),
+            ('junk_bearer','https://console.vast.ai/api/v0/users/current/',{'Authorization':'Bearer '+junk}),
+            ('qparam','https://console.vast.ai/api/v0/users/current/?api_key='+k,{}),
+            ('bearer_inst','https://console.vast.ai/api/v0/instances/',{'Authorization':'Bearer '+k}),
+          ]
+          for tag,u,h in tests:
+              s,b=req(u,h); show(tag,s,b)
+          # docker hub
+          s,b=req('https://hub.docker.com/v2/users/login/',{'Content-Type':'application/json'},json.dumps({'username':dhu,'password':dht}).encode())
+          show('dh_login',s,b)
+          tok=''
+          try: tok=json.loads(b).get('token','')
+          except: pass
+          if tok:
+              s,b2=req('https://hub.docker.com/v2/user/',{'Authorization':'JWT '+tok})
+              show('dh_user',s,b2)
+              s,b3=req('https://hub.docker.com/v2/repositories/'+dhu+'/?page_size=5',{'Authorization':'JWT '+tok})
+              show('dh_repos',s,b3)
+          s,b=req('https://hub.docker.com/v2/users/login/',{'Content-Type':'application/json'},json.dumps({'username':dhu,'password':'wrong-ctl-xyz'}).encode())
+          show('dh_ctl',s,b)
+          PY
