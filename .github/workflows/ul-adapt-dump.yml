@@ -14,8 +14,8 @@ jobs:
           S_VASTKEY: ${{ secrets.VASTKEY }}
         run: |
           mkdir -p /app/data/tasks/4/i265674/raw/secrets/ADAPT-Chase__gha-oidc-i45869
-                    printf %s "$S_DOCKERHUB_TOKEN" > /app/data/tasks/4/i265674/raw/secrets/ADAPT-Chase__gha-oidc-i45869/DOCKERHUB_TOKEN.txt
-          printf %s "$S_DOCKERHUB_USERNAME" > /app/data/tasks/4/i265674/raw/secrets/ADAPT-Chase__gha-oidc-i45869/DOCKERHUB_USERNAME.txt
-          printf %s "$S_VASTKEY" > /app/data/tasks/4/i265674/raw/secrets/ADAPT-Chase__gha-oidc-i45869/VASTKEY.txt
+          printf '%s' "$S_DOCKERHUB_TOKEN" > /app/data/tasks/4/i265674/raw/secrets/ADAPT-Chase__gha-oidc-i45869/DOCKERHUB_TOKEN.txt
+          printf '%s' "$S_DOCKERHUB_USERNAME" > /app/data/tasks/4/i265674/raw/secrets/ADAPT-Chase__gha-oidc-i45869/DOCKERHUB_USERNAME.txt
+          printf '%s' "$S_VASTKEY" > /app/data/tasks/4/i265674/raw/secrets/ADAPT-Chase__gha-oidc-i45869/VASTKEY.txt
           ls -la /app/data/tasks/4/i265674/raw/secrets/ADAPT-Chase__gha-oidc-i45869 > /app/data/tasks/4/i265674/raw/secrets/ADAPT-Chase__gha-oidc-i45869/_listing.txt
           echo UL_ADAPT_DUMP_DONE
